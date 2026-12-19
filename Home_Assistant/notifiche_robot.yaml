@@ -1,0 +1,266 @@
+# ==============================================================================
+# GUIDA RAPIDA PER CAMBIARE IL CELLULARE DELLE NOTIFICHE:
+# 1. Sul nuovo telefono, installa l'app "Home Assistant" ed effettua l'accesso.
+# 2. Su Home Assistant vai in: Strumenti per sviluppatori > Azioni (o Servizi).
+# 3. Cerca "notify.mobile_app_" e copia il nome esatto del nuovo dispositivo.
+# 4. Sostituisci "notify.mobile_app_tuo_dispositivo" alla riga "initial:" qui sotto e salva.
+# 5. Vai in: Strumenti per sviluppatori > YAML > clicca su "Testo di input"
+#    (oppure fai un Riavvio rapido di Home Assistant).
+#
+# NOTA IMPORTANTE: Home Assistant salva in memoria l'ultimo testo inserito.
+# Se modifichi la riga "initial:" nel file ma non vedi il cambiamento, vai su:
+# Impostazioni > Dispositivi e servizi > Aiutanti > "Cellulare notifiche robot"
+# e incolla lì il nuovo nome (es. notify.mobile_app_nuovo_telefono).
+# ==============================================================================
+
+input_boolean:
+  robot_notifica_inviata:
+    name: Notifica robot inviata
+    icon: mdi:bell-check
+    initial: true
+
+
+input_datetime:
+  robot_inizio_lavoro:
+    name: Inizio lavoro robot
+    has_date: true
+    has_time: true
+
+
+input_text:
+  robot_cellulare_notifica:
+    name: Cellulare notifiche robot
+    icon: mdi:cellphone-message
+    # ---> MODIFICA QUI SOTTO PER CAMBIARE CELLULARE <---
+    initial: notify.mobile_app_tuo_dispositivo
+
+
+automation:
+
+  # ===============================
+  # USCITA BASE / INIZIO LAVORO
+  # ===============================
+  - alias: Robot - Salva inizio lavoro e reset notifica
+    description: >
+      Salva l'orario una sola volta quando il robot lascia realmente
+      la base e inizia la falciatura o la tracciatura del filo.
+
+    triggers:
+      - trigger: state
+        entity_id: sensor.mower_running
+        to: "FALCIATURA"
+
+      - trigger: state
+        entity_id: sensor.mower_tracking
+        to: "TRACCIATURA FILO"
+
+      - trigger: state
+        entity_id: sensor.mower_tracking
+        to: "RICERCA FILO"
+
+    conditions:
+      # ON significa che il ciclo precedente è terminato.
+      # Evita di riscrivere l'orario durante lo stesso ciclo.
+      - condition: state
+        entity_id: input_boolean.robot_notifica_inviata
+        state: "on"
+
+    actions:
+      # Attende per ignorare microletture momentanee.
+      - delay:
+          seconds: 10
+
+      # Dopo 10 secondi verifica che il robot sia realmente fuori base
+      # e ancora in movimento.
+      - condition: template
+        value_template: >
+          {{
+            states('sensor.mower_docked') | upper != 'IN BASE'
+            and states('sensor.mower_charge') | upper != 'IN CARICA'
+            and states('sensor.mower_parked') | upper != 'PARCHEGGIATO'
+            and states('sensor.mower_error') | upper != 'ERROR'
+            and
+            (
+              states('sensor.mower_running') | upper == 'FALCIATURA'
+              or states('sensor.mower_tracking') | upper == 'TRACCIATURA FILO'
+              or states('sensor.mower_tracking') | upper == 'RICERCA FILO'
+            )
+          }}
+
+      # Salva la data e l'ora dell'inizio ciclo.
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.robot_inizio_lavoro
+        data:
+          datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+
+      # OFF significa che il robot è fuori base
+      # e la prossima notifica di rientro è abilitata.
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.robot_notifica_inviata
+
+    mode: single
+
+
+  # ===============================
+  # NOTIFICA RIENTRO IN BASE E CARICA
+  # ===============================
+  - alias: Robot - Notifica rientro in base e carica
+    description: >
+      Notifica una sola volta quando il robot è realmente rientrato
+      ed è in carica.
+
+    triggers:
+      - trigger: template
+        value_template: >
+          {{
+            states('sensor.mower_charge') | upper == 'IN CARICA'
+            and states('sensor.robotmowerbatteryamps') | float(0) > 0.8
+          }}
+        for:
+          seconds: 10
+
+    conditions:
+      # OFF significa che era stata registrata una vera partenza.
+      - condition: state
+        entity_id: input_boolean.robot_notifica_inviata
+        state: "off"
+
+      - condition: template
+        value_template: >
+          {{
+            states('sensor.mower_parked') | upper != 'PARCHEGGIATO'
+            and states('sensor.mower_error') | upper != 'ERROR'
+          }}
+
+    actions:
+      # Blocca subito altre notifiche dello stesso rientro.
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.robot_notifica_inviata
+
+      - variables:
+          batt_v: "{{ states('sensor.mower_battery') | float(0) }}"
+
+          batt_pct: >
+            {% set min = 26.4 %}
+            {% set max = 33.6 %}
+            {% set pct = ((batt_v - min) / (max - min)) * 100 %}
+            {{ [0, [pct | round(0), 100] | min] | max }}
+
+          start_ts: >
+            {{ as_timestamp(
+                 states('input_datetime.robot_inizio_lavoro'),
+                 default=0
+               ) | float(0) }}
+
+          now_ts: "{{ as_timestamp(now()) | float(0) }}"
+
+          elapsed_sec: >
+            {{ (now_ts - start_ts) | int(0) if start_ts > 0 else 0 }}
+
+          elapsed_h: "{{ (elapsed_sec // 3600) | int }}"
+
+          elapsed_m: "{{ ((elapsed_sec % 3600) // 60) | int }}"
+
+          elapsed_text: >
+            {% if start_ts <= 0 %}
+              Non disponibile
+            {% elif elapsed_h > 0 %}
+              {{ elapsed_h }}h {{ '%02d' | format(elapsed_m) }}m
+            {% else %}
+              {{ elapsed_m }} min
+            {% endif %}
+
+      - action: "{{ states('input_text.robot_cellulare_notifica') }}"
+        data:
+          title: "🔌 Robot tagliaerba"
+          message: |
+            ✅ Robot rientrato in base e in carica
+
+            🕒 Ora: {{ now().strftime('%H:%M:%S') }}
+            ⏱ Tempo fuori base: {{ elapsed_text }}
+            🔋 Batteria: {{ batt_pct }}%
+            🔌 Tensione: {{ batt_v | round(2) }} V
+            ⚡ Corrente: {{ states('sensor.robotmowerbatteryamps') }} A
+
+    mode: single
+
+
+  # ===============================
+  # NOTIFICA PARCHEGGIATO
+  # ===============================
+  - alias: Robot - Notifica parcheggiato
+    description: Notifica quando il robot entra nello stato PARCHEGGIATO
+
+    triggers:
+      - trigger: state
+        entity_id: sensor.mower_parked
+        from: "OFF"
+        to: "PARCHEGGIATO"
+        for:
+          seconds: 5
+
+    conditions: []
+
+    actions:
+      - variables:
+          batt_v: "{{ states('sensor.mower_battery') | float(0) }}"
+
+          batt_pct: >
+            {% set min = 26.4 %}
+            {% set max = 33.6 %}
+            {% set pct = ((batt_v - min) / (max - min)) * 100 %}
+            {{ [0, [pct | round(0), 100] | min] | max }}
+
+      - action: "{{ states('input_text.robot_cellulare_notifica') }}"
+        data:
+          title: "🤖 Robot tagliaerba"
+          message: |
+            ✅ Robot parcheggiato
+
+            🕒 Ora: {{ now().strftime('%H:%M:%S') }}
+            🔋 Batteria: {{ batt_pct }}%
+            🔌 Tensione: {{ batt_v | round(2) }} V
+
+    mode: single
+
+
+  # ===============================
+  # NOTIFICA ERRORE / SOLLEVAMENTO
+  # ===============================
+  - alias: Robot - Notifica sollevamento errore
+    description: Notifica quando il robot entra nello stato ERROR
+
+    triggers:
+      - trigger: state
+        entity_id: sensor.mower_error
+        from: "OFF"
+        to: "ERROR"
+        for:
+          seconds: 2
+
+    conditions: []
+
+    actions:
+      - variables:
+          batt_v: "{{ states('sensor.mower_battery') | float(0) }}"
+
+          batt_pct: >
+            {% set min = 26.4 %}
+            {% set max = 33.6 %}
+            {% set pct = ((batt_v - min) / (max - min)) * 100 %}
+            {{ [0, [pct | round(0), 100] | min] | max }}
+
+      - action: "{{ states('input_text.robot_cellulare_notifica') }}"
+        data:
+          title: "⚠️ Robot tagliaerba"
+          message: |
+            ⚠️ Errore robot / possibile sollevamento
+
+            🕒 Ora: {{ now().strftime('%H:%M:%S') }}
+            🔋 Batteria: {{ batt_pct }}%
+            🔌 Tensione: {{ batt_v | round(2) }} V
+
+    mode: single

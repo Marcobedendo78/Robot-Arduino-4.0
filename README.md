@@ -1,215 +1,230 @@
 <div align="center">
-  <img height="150" src="https://github.com/user-attachments/assets/ed07248b-e39b-4969-bd0f-9576c6b1846f"  />
+
+# 🤖 Robot Arduino 4.0 — Robot tagliaerba open source
+
+**Progettato, costruito e programmato da Marco Bedendo**  
+*Un robot tagliaerba autonomo nato dalla stampa 3D e sviluppato fino a un’elettronica dedicata, modulare ed espandibile.*
+
+![Arduino Mega](https://img.shields.io/badge/Arduino-Mega_2560-00878F?logo=arduino&logoColor=white)
+![Arduino Nano](https://img.shields.io/badge/Arduino-Nano-00878F?logo=arduino&logoColor=white)
+![ESP32](https://img.shields.io/badge/ESP32-Wi--Fi_%7C_MQTT_%7C_OTA-E7352C?logo=espressif&logoColor=white)
+![Home Assistant](https://img.shields.io/badge/Home_Assistant-Integrato-41BDF5?logo=homeassistant&logoColor=white)
+![PCB](https://img.shields.io/badge/PCB-V2.0-38761D)
+
+![PCB V2.0 assemblato e acceso durante i test a banco](Img/PCB_V2_0/05_pcb_test_banco_acceso.webp)
+
+**[Modello 3D del robot su MakerWorld](https://makerworld.com/it/models/420276-arduino-robot-lawnmower-robot-tagliaerba-arduino#profileId-323001)** · **[Base di ricarica](https://makerworld.com/it/models/432910-arduino-robotic-lawnmower-charging-base#profileId-337517)** · **[Card Home Assistant](https://github.com/Marcobedendo78/Robot-joystick-card)**
+
 </div>
 
-###
+> **Novità V2.0 — dicembre 2026:** scheda madre progettata su misura, tre microcontrollori con compiti separati, ESP32 con configurazione Wi-Fi/MQTT e OTA, nuova gestione delle alimentazioni, controllo della lama, telemetria, Home Assistant e nuove predisposizioni per espansioni future.
+
+## 📖 Indice
+
+- [Il progetto](#-il-progetto)
+- [Architettura elettronica](#-architettura-elettronica)
+- [Tre PCB progettati su misura](#-tre-pcb-progettati-su-misura)
+- [Firmware: Mega, Nano ed ESP32](#-firmware-mega-nano-ed-esp32)
+- [Navigazione, sensori e sicurezza](#-navigazione-sensori-e-sicurezza)
+- [Home Assistant e notifiche](#-home-assistant-e-notifiche)
+- [Schemi di collegamento V2.0](#-schemi-di-collegamento-v20)
+- [Galleria: PCB e test a banco](#-galleria-pcb-e-test-a-banco)
+- [Montaggio, alimentazione e avvertenze](#-montaggio-alimentazione-e-avvertenze)
+- [Roadmap e disponibilità dei PCB](#-roadmap-e-disponibilità-dei-pcb)
+
+## 🌱 Il progetto
+
+**Robot Arduino 4.0** è un progetto personale di robot tagliaerba autonomo, sviluppato dalla progettazione meccanica 3D fino alla costruzione della macchina, alla progettazione delle schede elettroniche e all’integrazione software. Non è un kit commerciale: è una piattaforma DIY in continua evoluzione, con codice condiviso e una documentazione che permette di seguirne lo sviluppo.
+
+La macchina impiega uno **chassis snodato**, componenti stampati prevalentemente in **ASA/ABS**, battistrada sostituibili in **TPU** e parti meccaniche rinforzate o metalliche nei punti maggiormente sollecitati. Il taglio, il rientro autonomo alla base e l’interazione con i sensori sono gestiti dal firmware; il controllo remoto e la telemetria passano attraverso **ESP32 → MQTT → Home Assistant**.
+
+Le parti stampabili del robot e della base di ricarica sono pubblicate separatamente su [MakerWorld](https://makerworld.com/it/models/420276-arduino-robot-lawnmower-robot-tagliaerba-arduino#profileId-323001).
+
+## 🧠 Architettura elettronica
+
+| Unità | Firmware | Ruolo principale |
+| --- | --- | --- |
+| **Arduino Mega 2560** | [`MEGA_V2_0_6/`](MEGA_V2_0_6/) | Logica di falciatura, navigazione, manovre, tracciatura del filo, gestione dei motori, controlli di sicurezza, menu e timer. |
+| **Arduino Nano** | [`Nano_V3/`](Nano_V3/) | Acquisizione dei segnali analogici: batteria, correnti, pioggia; comunicazione seriale con Mega. |
+| **ESP32-WROOM-32** | [`ESP32_PlatformIO/`](ESP32_PlatformIO/) | Wi-Fi, MQTT, autodiscovery per Home Assistant, ricezione comandi, joystick, sincronizzazione dei timer e aggiornamenti OTA. |
+| **Arduino Uno (base filo)** | [`Trasmettitore_filo_perimetrale/`](Trasmettitore_filo_perimetrale/) | Generazione del segnale trasmesso sul filo perimetrale; circuito separato dal controllo del robot. |
+
+Il controllo in tempo reale rimane sul Mega: **la connessione Wi-Fi non è indispensabile per tutte le operazioni locali**. ESP32 e Nano comunicano con la logica principale attraverso interfacce seriali dedicate. Le revisioni precedenti del progetto rimangono nel repository come archivio storico.
+
+## 🔌 Tre PCB progettati su misura
+
+### 1 · Scheda madre Robot Arduino 4.0 V2.0
+
+![Scheda madre e moduli assemblati](Img/PCB_V2_0/04_pcb_frontale_moduli.webp)
+
+La **scheda madre V2.0** sostituisce gran parte dei collegamenti volanti con un unico centro di distribuzione dell’alimentazione e dei segnali:
+
+- sedi dedicate per **Arduino Mega, Arduino Nano ed ESP32**;
+- connettori identificati per **motori, sonar, filo perimetrale, display, pulsanti, RTC e sensori**;
+- regolazione/distribuzione delle alimentazioni logiche **5 V** e della linea **12 V** per le luci;
+- protezioni e filtraggio delle alimentazioni, con **raffreddamento attivo** delle sezioni elettroniche;
+- **RTC DS3231**, bus **I²C 5 V** e predisposizione I²C **3,3 V**;
+- interfacce e spazi previsti per **SIM7600 (rete cellulare/GNSS)**, **Raspberry Pi** ed ulteriori periferiche;
+- collegamenti di potenza su connettori dedicati e organizzazione più ordinata dei cablaggi.
+
+**Nota sulle espansioni:** la predisposizione del PCB per SIM7600, GPS e Raspberry Pi **non significa** che navigazione GPS/RTK, visione artificiale o passaggio automatico da Wi-Fi a 4G siano già implementati nel firmware pubblicato. Sono possibilità di sviluppo future.
+
+### 2 · PCB di protezione del driver lama e alimentazione ausiliaria
+
+La scheda aggiuntiva comprende una sezione destinata alla **gestione dei transitori elettrici della frenatura del motore lama** (compreso un condensatore da **3300 µF / 63 V**) e una sezione di conversione di alimentazione per un **futuro Raspberry Pi**. Il suo impiego va verificato rispetto al driver e al motore installati: non sostituisce fusibili, BMS o le altre protezioni elettriche.
+
+### 3 · PCB di distribuzione 5 V
+
+La piccola scheda di distribuzione riunisce i connettori di alimentazione a **5 V** destinati ai sensori. È particolarmente utile sullo **chassis snodato**, perché evita di far attraversare il punto di articolazione a troppi cavi separati e semplifica manutenzione, montaggio e sostituzione dei sensori.
+
+![Le tre schede del sistema V2.0](Img/PCB_V2_0/06_tre_pcb_assemblati.webp)
+
+## 💾 Firmware: Mega, Nano ed ESP32
+
+**Questi sono i sorgenti corrispondenti alle versioni fornite per l’aggiornamento V2.0** (le vecchie versioni restano consultabili nel repository).
+
+### Arduino Mega — `MEGA_V2_0_6`
+
+Aprire [`MEGA_V2_0_6/MEGA_V2_0_6.ino`](MEGA_V2_0_6/MEGA_V2_0_6.ino) nell'**Arduino IDE**, mantenendo **tutti** i file `.ino` nella stessa cartella, e selezionare la scheda **Arduino Mega 2560**. Le librerie utilizzate sono reperibili anche negli archivi storici [`Librerie_Robot_Arduino.zip`](Librerie_Robot_Arduino.zip) e [`Librerie_Robot_Arduino_Agg.zip`](Librerie_Robot_Arduino_Agg.zip); verificare le versioni richieste dagli `#include` nel codice.
+
+La revisione include, tra le altre funzioni, **logiche di sicurezza con MPU6050**, gestione della **corrente lama**, **buzzer**, miglioramenti per la lettura del filo perimetrale, manovre, tracciatura e comunicazione con ESP32. Il codice seleziona il driver della lama mediante `USE_DRIVER_ZS_X11H` / `USE_DRIVER_BTS7960`: **abilitare solo la configurazione effettivamente montata**.
+
+### Arduino Nano — `Nano_V3`
+
+Aprire [`Nano_V3/Nano_V3.ino`](Nano_V3/Nano_V3.ino) nell'**Arduino IDE** e selezionare l'Arduino Nano corrispondente. Il firmware acquisisce i valori analogici di **corrente carica, tensione batteria, sensore pioggia, corrente ruote e corrente lama**, poi li trasmette al Mega in seriale (`SoftwareSerial`). Il circuito di misura della tensione utilizza il **partitore indicato nel codice** e richiede calibrazione in funzione dell'hardware reale.
+
+### ESP32 — PlatformIO, Wi-Fi/MQTT e OTA
+
+Aprire la cartella [`ESP32_PlatformIO/`](ESP32_PlatformIO/) con **Visual Studio Code + PlatformIO**; il progetto utilizza `esp32dev`, framework Arduino, `PubSubClient` e `ArduinoJson` (vedi [`platformio.ini`](ESP32_PlatformIO/platformio.ini)).
+
+Il **primo caricamento** avviene **via USB**; dopo l'installazione e la configurazione della rete il dispositivo può essere **aggiornato OTA** tramite le funzioni previste dal firmware e dall'integrazione Home Assistant. Un portale di configurazione Wi-Fi/MQTT è previsto quando necessario: verificare SSID, credenziali e rete locale prima dell'uso. **Cambiare la password predefinita dell'AP di configurazione** presente in `src/main.cpp` prima di distribuire la propria installazione.
+
+> **Non caricare la directory `.pio/` su GitHub:** contiene artefatti di build, binari temporanei e dipendenze compilate. Qui sono forniti solo i sorgenti e la configurazione PlatformIO necessari a ricompilare il firmware.
+
+## 🧭 Navigazione, sensori e sicurezza
+
+La piattaforma combina diversi sistemi di rilevamento, senza dipendere da un unico sensore:
+
+- **Doppio sensore del filo perimetrale** per localizzazione e tracciatura del cavo; ricerca e ritorno alla base, incluse manovre di recupero.
+- **RPLIDAR A1**, **tre ultrasuoni**, **paraurti/interruttori** per la rilevazione di ostacoli e i controlli locali.
+- **MPU6050** per il riferimento giroscopico e la verifica di inclinazioni/sollevamenti, con arresti di sicurezza previsti dal firmware.
+- **Bussola QMC5883**, **RTC DS3231**, sensore pioggia e monitoraggio di batteria/assorbimenti.
+- **Timer di lavoro**, menu LCD 16×2 I²C, comandi manuali e gestione degli stati operativi.
+
+I sistemi di navigazione e protezione sono funzionalità software del progetto: **non certificano** il robot come prodotto sicuro per l'impiego non sorvegliato. Ogni modifica hardware/firmware richiede collaudi, soprattutto prima di montare la lama.
+
+## 🏠 Home Assistant e notifiche
+
+Il firmware ESP32 pubblica gli stati del robot tramite **MQTT** e riceve i comandi da Home Assistant. Per il controllo grafico esiste una **card dedicata**, pubblicata in un repository indipendente:
+
+### ➜ [Robot Joystick Card per Home Assistant](https://github.com/Marcobedendo78/Robot-joystick-card)
+
+La card comprende, a seconda della configurazione, **joystick manuale**, comandi di avvio/arresto/rientro, visualizzazione di **batteria e correnti**, indicatori di **falciatura, parcheggio, ricarica, docking, tracciatura del filo** e gestione dei timer. Consultare il repository della card per installazione (anche tramite HACS), risorse e identificativi esatti delle entità.
+
+### 🔔 Automazioni di notifica
+
+Il file [`Home_Assistant/notifiche_robot.yaml`](Home_Assistant/notifiche_robot.yaml) è un **pacchetto Home Assistant** con:
+
+- memorizzazione dell’**inizio del ciclo di lavoro**, con conferma dello stato per evitare falsi avvii;
+- notifica di **rientro in base con ricarica confermata** (corrente superiore a **0,8 A** per **10 s**) e calcolo del tempo trascorso fuori base;
+- avvisi per **parcheggio** e **stato di errore/possibile sollevamento**;
+- selezione dello smartphone attraverso l’helper `input_text.robot_cellulare_notifica`.
+
+**Configurazione consigliata:** copiare il file in `config/packages/notifiche_robot.yaml` e abilitare i package nel `configuration.yaml`:
+
+```yaml
+homeassistant:
+  packages: !include_dir_named packages
+```
+
+Sostituire `notify.mobile_app_tuo_dispositivo` con il proprio servizio reale di notifica nell'helper **Cellulare notifiche robot**. Verificare che gli entity ID creati dall'ESP32 corrispondano a quelli usati nel file (ad esempio `sensor.mower_running`, `sensor.mower_charge`, `sensor.robotmowerbatteryamps`). Evitare una seconda definizione `homeassistant:` nel file `configuration.yaml`: se già presente, aggiungere solo la voce `packages:` alla sezione esistente.
+
+## 🔧 Schemi di collegamento V2.0
+
+Le immagini sono riferite alla **nuova scheda madre V2.0**. Sono riportati qui tutti gli schemi condivisi: usare i nomi serigrafati sui connettori e ricontrollare **polarità, tensioni, massa comune e limiti dei driver** prima di alimentare la macchina.
+
+| Schema | Che cosa collega |
+| --- | --- |
+| [Motori di trazione e driver BTS7960](Img/Collegamenti_V2_0/01_motori_trazione.webp) | Driver ruota destra/sinistra e convertitore di alimentazione. |
+| [Motore lama brushless, driver e alimentazioni](Img/Collegamenti_V2_0/02_motore_lama_brushless.webp) | Cablaggi del BLDC, sensori Hall e segnali di comando. |
+| [Caricabatterie, batteria e scheda madre](Img/Collegamenti_V2_0/03_ricarica_batteria.webp) | Connessioni per la ricarica della batteria LiPo 8S. |
+| [Due sensori del filo perimetrale](Img/Collegamenti_V2_0/04_sensori_filo_perimetrale.webp) | Alimentazione e segnali SX/DX dei ricevitori. |
+| [Display LCD, pulsanti e distribuzione 5 V](Img/Collegamenti_V2_0/05_display_pulsanti_5v.webp) | Interfaccia utente e PCB di alimentazione dei sensori. |
+
+<details>
+<summary><b>Apri le cinque immagini dei collegamenti direttamente nel README</b></summary>
+
+### Motori di trazione
+![Collegamenti motori di trazione](Img/Collegamenti_V2_0/01_motori_trazione.webp)
+
+### Motore lama brushless
+![Collegamenti motore lama brushless](Img/Collegamenti_V2_0/02_motore_lama_brushless.webp)
+
+### Caricabatterie
+![Collegamenti per la ricarica](Img/Collegamenti_V2_0/03_ricarica_batteria.webp)
+
+### Sensori filo perimetrale
+![Collegamenti sensori del filo perimetrale](Img/Collegamenti_V2_0/04_sensori_filo_perimetrale.webp)
+
+### Display, pulsanti e alimentazione 5 V
+![Collegamenti del display e dei pulsanti](Img/Collegamenti_V2_0/05_display_pulsanti_5v.webp)
+
+</details>
+
+## 📸 Galleria: PCB e test a banco
+
+Le foto mostrano **la scheda realmente assemblata**, i moduli installati, il lato inferiore con **Arduino Mega 2560** e l'accensione durante i **test elettronici a banco**. I test su banco documentano alimentazione e montaggio; non sostituiscono le prove dinamiche della macchina completa.
+
+| PCB e installazione | PCB acceso in prova |
+| --- | --- |
+| ![Vista frontale del PCB montato](Img/PCB_V2_0/01_pcb_frontale_assemblato.webp) | ![PCB acceso nei test a banco](Img/PCB_V2_0/05_pcb_test_banco_acceso.webp) |
+
+<details>
+<summary><b>Altre fotografie dei PCB V2.0</b></summary>
+
+![Lato posteriore, Mega installato](Img/PCB_V2_0/02_pcb_posteriore_mega_installato.webp)
+
+![Lato posteriore, dettaglio](Img/PCB_V2_0/03_pcb_posteriore_dettaglio.webp)
+
+![Assemblaggio componenti frontale](Img/PCB_V2_0/04_pcb_frontale_moduli.webp)
+
+![Tre PCB assemblati](Img/PCB_V2_0/06_tre_pcb_assemblati.webp)
+
+</details>
+
+## ⚡ Montaggio, alimentazione e avvertenze
+
+La versione documentata utilizza una **batteria LiPo 8S da 6200 mAh**, con **BMS** e bilanciamento adeguati. Negli schemi di esempio:
+
+| Sezione | Indicazione riportata nello schema | Verifica necessaria |
+| --- | --- | --- |
+| Motori ruote E192 16 V | Step-down regolato a **16 V / 5 A** | Impostare la tensione in base alla versione reale del motore. |
+| Motori ruote E192 24 V | Schema alternativo **26 V** | **Mai superare i limiti del driver BTS7960** (nello schema: **27 V**). |
+| Ricarica LiPo 8S | Regolazione indicata **33,2 V / 3,5 A** | Usare una **ricarica CC/CV corretta per LiPo 8S**, verificare BMS e assorbimenti. |
+
+**Sicurezza prima di tutto:** la batteria 8S può erogare correnti elevate e la lama è un organo pericoloso. Installare fusibili/protezioni adeguati, un arresto di emergenza hardware realmente efficace, cablaggi idonei e protezioni meccaniche. Verificare con strumenti polarità e conversioni DC/DC *prima* di collegare i microcontrollori; eseguire le prime prove dei motori **senza disco lama montato**. Gli schemi mostrano un prototipo sperimentale, **non** una certificazione elettrica o di sicurezza.
+
+**Nota sulla compatibilità:** schemi e firmware V2.0 non vanno applicati automaticamente alle PCB precedenti. Le guide storiche ([`README_PCB.md`](README_PCB.md) e [`README_Collegamenti.md`](README_Collegamenti.md)) restano disponibili per documentare le revisioni precedenti.
+
+## 🚀 Roadmap e disponibilità dei PCB
+
+La **V2.0 è una piattaforma predisposta per futuri upgrade** hardware e software, senza dover riprogettare ogni volta tutta l'elettronica: **SIM7600 4G/GNSS**, interfacce di espansione, **Raspberry Pi**, nuove logiche di navigazione e automazioni sono le principali direzioni possibili. Le funzionalità future saranno documentate solo quando effettivamente implementate e testate.
+
+### 🛠️ PCB già assemblati
+
+Le schede progettate per il Robot Arduino 4.0 **possono essere fornite direttamente da me già completamente assemblate e saldate**. Per informazioni su disponibilità, compatibilità, costi e fornitura, **[contattami tramite il mio profilo GitHub](https://github.com/Marcobedendo78)** oppure **[apri una richiesta (Issue)](https://github.com/Marcobedendo78/Robot-Arduino-4.0/issues)**. La fornitura non comprende automaticamente il robot completo né implica certificazioni di sicurezza per il suo utilizzo.
+
+### 🔗 Altri link
+
+- **[Robot completo e file per stampa 3D — MakerWorld](https://makerworld.com/it/models/420276-arduino-robot-lawnmower-robot-tagliaerba-arduino#profileId-323001)**
+- **[Base di ricarica stampabile — MakerWorld](https://makerworld.com/it/models/432910-arduino-robotic-lawnmower-charging-base#profileId-337517)**
+- **[Home Assistant Robot Joystick Card — GitHub](https://github.com/Marcobedendo78/Robot-joystick-card)**
+
+---
 
 <div align="center">
-  <a href="www.youtube.com/@Focus978" target="_blank">
-    <img src="https://img.shields.io/static/v1?message=Youtube&logo=youtube&label=&color=FF0000&logoColor=white&labelColor=&style=for-the-badge" height="25" alt="youtube logo"  />
-  </a>
-  <a href="	marcobedendo78@gmail.com" target="_blank">
-    <img src="https://img.shields.io/static/v1?message=Gmail&logo=gmail&label=&color=D14836&logoColor=white&labelColor=&style=for-the-badge" height="25" alt="gmail logo"  />
-  </a>
+
+**Robot Arduino 4.0 — dalla progettazione meccanica all'elettronica, fino al firmware e alla domotica.**  
+*Sviluppo sperimentale indipendente • Codice e documentazione condivisi per studio, confronto e miglioramento continuo.*
+
 </div>
-
-###
-
-<h1 align="center">hey there 👋</h1>
-
-###
-
-<h3 align="left">👩‍💻  About Me</h3>
-
-###
-
-<h1 align="left">Bedendo Marco</h1>
-
-###
-
-<p align="left">Vivo in italia<br><br>- 🔭 Lavoro come programmatore CAM<br>- ⚡ Nel tempo libero Progetto ogni cosa che mi può servire e la realizzo con la stampa 3d</p>
-
-###
-
-<p align="left">Progetto le mia parti tramite Fusion 360 e stampo i pezzi con la mia stampante 3d Bambulab X1C</p>
-
-###
-
-<h3 align="left">🛠 Tools</h3>
-
-###
-
-<div align="left">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/arduino/arduino-original.svg" height="40" alt="arduino logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" height="40" alt="vscode logo"  />
-</div>
-
-###
-# 🤖 Robot Tagliaerba Arduino 4.0
-
-Questo è un progetto di un robot tagliaerba autonomo, basato su **Arduino Mega** come unità centrale di controllo, con vari microcontrollori e moduli per la gestione della navigazione, sensori, alimentazione e connettività Wi-Fi tramite MQTT.
-
-## 📦 Componenti Elettronici
-
-| Componente | Link | Q.tà | Prezzo unitario | Totale | Note |
-|-----------|------|------|------------------|--------|------|
-| Arduino Mega 2560 R3 | [Amazon](https://www.amazon.it/dp/B071W7WP35) | 1 | €25.99 | €25.99 | Unità principale |
-| Arduino Nano | [Amazon](https://www.amazon.it/dp/B01LWSJBTD) | 1 | €11.99 | €11.99 | Telemetria batteria e sensori |
-| NodeMCU ESP8266 | [Amazon](https://www.amazon.it/dp/B06Y1ZPNMS) | 1 | €9.99 | €9.99 | Wi-Fi MQTT |
-| Arduino UNO R3 | [Amazon](https://www.amazon.it/dp/B0C1V3QT9T) | 1 | €14.99 | €14.99 | Generatore filo perimetrale |
-| Display 16x2 I2C | [Amazon](https://www.amazon.it/dp/B07CQG6CMT) | 1 | €7.64 | €7.64 | Visualizzazione info |
-| Sensore ultrasuoni JSN-SR04T | [Amazon](https://www.amazon.it/dp/B0CLS8B5LH) | 2 | €9.99 | €19.98 | Ostacoli |
-| Sensore magnetico Reed NO | [Mouser](https://www.mouser.it/ProductDetail/934-59165-1-U-00-A) | 2 | €1.42 | €2.84 | Limiti corsa |
-| Driver BTS7960 43A | [Amazon](https://www.amazon.it/dp/B0CZDQRB5C) | 3 | €9.99 | €29.97 | Motori ruote e lama |
-| Driver L298 | [Amazon](https://www.amazon.it/dp/B07DK6Q8F9) | 2 | €6.99 | €13.98 | Attuatori secondari |
-| Sensori corrente ACS712 | [Amazon](https://www.amazon.it/dp/B07CMXFS13) | 2 | €10.99 | €21.98 | Monitoraggio motori |
-| Sensore tensione DC 2-25V | [Amazon](https://www.amazon.it/dp/B07RFJYSM4) | 1 | €7.99 | €7.99 | Batteria |
-| Sensore pioggia / acqua | [Amazon](https://www.amazon.it/dp/B06XQ496SW) | 1 | €7.99 | €7.99 | Sicurezza ambientale |
-| Orologio DS1302 RTC | [Amazon](https://www.amazon.it/dp/B0D8Q8BMH6) | 1 | €6.01 | €6.01 | Scheduling |
-| Gy-271 HMC5883L | [Amazon](https://www.amazon.it/dp/B0CR98JLQL) | 1 | €8.48 | €8.48 | Bussola digitale |
-| Modulo relè 1 canale | [Amazon](https://www.amazon.it/dp/B07V1YQQGL) | 1 | €6.99 | €6.99 | Comandi remoti |
-| Buck LM2596 | [Amazon](https://www.amazon.it/dp/B07MY2NTFV) | 2 | €9.59 | €19.18 | Regolazione tensione |
-| Step down 300W | [Amazon](https://www.amazon.it/dp/B07VRD5GZG) | 1 | €8.99 | €8.99 | Motori lama |
-| BMS 4S 30A | [Amazon](https://www.amazon.it/dp/B09DYD4GVN) | 1 | €8.99 | €8.99 | Gestione batteria |
-| Bilanciatore attivo 4S 5A | [Amazon](https://www.amazon.it/dp/B0B7CW6BRC) | 1 | €17.18 | €17.18 | Bilanciamento celle |
-| Batteria LiPo 4S 6200mAh 80C | [Amazon](https://www.amazon.it/dp/B0CB6HTW7S) | 1 | €46.99 | €46.99 | Alimentazione principale |
-| Motore Micromotors 22/20 RPM | [CSElettronica](https://www.cselettronica.net/default.asp?cmd=getProd&cmdID=20156) | 2 | €36.70 | €73.40 | Motori trazione |
-| Motore lama 12V 30W | [Amazon](https://www.amazon.it/dp/B076M53HC9) | 1 | €27.79 | €27.79 | Rotore taglio |
-| Ventole 40x40x10 24V | [Amazon](https://www.amazon.it/dp/B07WJGHTCF) | 2 | €8.99 | €17.98 | Raffreddamento |
-| Alimentatore Mean Well 150W 24V | [Leroy Merlin](https://www.leroymerlin.it/prodotti/alimentatore-trasformatore-mean-well-150w-24v-6-25a-xlg-150-24-a-ip67-impermeabile-89756671.html) | 1 | €39.50 | €39.50 | Base ricarica |
-| Scheda madre robot personalizzata | [MakerWorld](https://makerworld.com/it/models/420276-arduino-robot-lawnmower-robot-tagliaerba-arduino#profileId-323001) | 1 | €25.00 | €25.00 | Prodotta da Marco |
-
-**Totale stimato**: **€497,21** (solo elettronica, escluso meccanica e struttura)
-
-## 🔧 Architettura generale
-
-- 🧠 **Arduino Mega**: logica principale, gestione motori e ultrasuoni
-- 📶 **ESP8266**: comunicazione MQTT per comandi e telemetria
-- 🔋 **Arduino Nano**: monitoraggio batteria, pioggia, correnti
-- 🔄 **Arduino Uno**: generazione segnale filo perimetrale
-- 📟 Display I2C: messaggi e stato
-- ⚡ Alimentazione a 24V con step-down e BMS per la batteria 4S
-
-## 🛠️ Stato
-
-Il robot è in fase avanzata di sviluppo. Il codice è disponibile nella directory principale del [repository](https://github.com/Marcobedendo78/Robot-Arduino-4.0), insieme allo schema dei moduli collegati.
-
----
-
-## 📫 Contatti
-
-Per domande o suggerimenti puoi aprire una issue o contattare direttamente [Marco](https://github.com/Marcobedendo78).
-
-## 🆕 Aggiornamenti Maggio 2025
-
-### ✅ Integrazione NodeMCU con Home Assistant
-- Il firmware `NODEMCU_MQTT_v2` consente la comunicazione MQTT tra il robot e Home Assistant.
-- Le funzioni `TX_Functions.ino` e `Rx_Functions.ino` gestiscono l’invio e la ricezione dei comandi.
-
-### ✅ Controllo PID con Bussola
-- È stato aggiunto un sistema PID per mantenere la direzione di marcia del robot in modo preciso.
-- Nuova funzione: `Controllo_PID_Bussola(headingAttuale)`, integrata nelle manovre di taglio.
-- La direzione target (`targetHeading`) viene aggiornata dopo ogni manovra.
-
-### ✅ Migliorata lettura della bussola
-- Ottimizzata la funzione `Get_Compass_Reading()` per maggiore stabilità e precisione.
-- Ridotto il rumore con filtraggi e controlli aggiuntivi.
-
-### ✅ Menu per modificare i valori PID da display
-- Aggiunto nuovo menu interattivo per modificare i parametri `Kp`, `Ki`, `Kd` tramite pulsanti a membrana.
-- I valori vengono salvati in EEPROM.
-
-
----
-
-> Queste modifiche migliorano la stabilità, la precisione e l'integrazione domotica del robot rasaerba.
-
-## ⚙️ Configurazione MQTT
-
-Il file `robot_arduino.yaml` include tutti i sensori e i comandi MQTT utilizzati da Home Assistant per interagire con il robot.
-
-📄 [Visualizza il file robot_arduino.yaml](./robot_arduino.yaml)
-
-Per integrarlo in Home Assistant:
-
-```yaml
-mqtt: !include robot_arduino.yaml
-```
-
----
-
-## 🖥️ Dashboard Home Assistant – Controllo Robot
-
-Puoi controllare il robot tagliaerba direttamente da Home Assistant usando la dashboard interattiva inclusa nel file `robot_card.yaml`.
-
-📄 [Visualizza il file robot_card.yaml](./interface/robot_card.yaml)
-
-### ✅ Requisiti
-
-- Home Assistant configurato con MQTT
-- Plugin [button-card](https://github.com/custom-cards/button-card) installato via HACS
-
-### 🧭 Come usarla
-
-1. Vai su **Impostazioni → Dashboard → Modifica dashboard**
-2. Clicca su **Aggiungi scheda → Scheda Manuale**
-3. Incolla tutto il contenuto del file `robot_card.yaml`
-4. Salva!
-
-### 🕹️ Funzionalità della dashboard
-
-- Avvio e stop del robot
-- Uscita e rientro nella base
-- Modalità automatica/manuale
-- Comandi direzionali: avanti, indietro, sinistra, destra
-- Pulsanti colorati con icone intuitive
-
-## 📡 MQTT Topics utilizzati
-
-| Tipo         | Topic                                | Descrizione                     |
-|--------------|---------------------------------------|----------------------------------|
-| Stato batteria | `home/robot/mower/status/battery`    | Tensione in Volt                |
-| Parcheggio     | `home/robot/mower/status/parked`     | Parcheggiato o OFF              |
-| Taglio attivo  | `home/robot/mower/status/running`    | Stato taglio attivo             |
-| Carica         | `home/robot/mower/status/charge`     | In carica o OFF                 |
-| Comandi        | `home/robot/mower/control`           | Avvio, stop, movimento, ecc.    |
-
-## 📡 Integrazione con Home Assistant
-
-### 🧠 Configurazione Sensori MQTT
-
-È disponibile un file di configurazione `robot_arduino.yaml` che definisce tutti i sensori MQTT e i comandi per il controllo del robot tramite Home Assistant.
-
-📄 [Visualizza il file `robot_arduino.yaml`](./robot_arduino.yaml)
-
-Per integrarlo nel tuo Home Assistant, aggiungi questa riga al tuo `configuration.yaml`:
-
-```yaml
-mqtt: !include robot_arduino.yaml
-```
-
-Il file include sensori per:
-- Tensione batteria
-- Stato taglio, parcheggio, docking
-- Carica in corso
-- Tracciamento del filo perimetrale
-
-E switch per:
-- Avvia/stoppa il robot
-- Modalità manuale/automatica
-- Controlli direzionali manuali (avanti, indietro, destra, sinistra, stop)
-
----
-
-Per suggerimenti o problemi con l'integrazione MQTT, sentiti libero di aprire una issue sul repository!
-
-## 📡 Nuove Modifiche Disponibili!  
-
-🚀 Queste novità sono utilizzabili **a partire dalla variante Mega_1_8** del progetto.  
-📂 Istruzioni dettagliate nel file: **Upgrade_necessaria_da_versione_mega1.8**  
-
-### 🔧 Hardware & Software
-- 🔧 **Doppio sensore filo perimetrale** → tracciatura molto più precisa e stabile  
-- ⚡ **Compatibilità con batterie LiPo 8S** → maggiore autonomia e potenza a disposizione
-
