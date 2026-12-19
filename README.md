@@ -11,9 +11,11 @@
 ![Home Assistant](https://img.shields.io/badge/Home_Assistant-Integrato-41BDF5?logo=homeassistant&logoColor=white)
 ![PCB](https://img.shields.io/badge/PCB-V2.0-38761D)
 
-![PCB V2.0 assemblato e acceso durante i test a banco](Img/PCB_V2_0/05_pcb_test_banco_acceso.webp)
+![Robot Arduino 4.0 reale e funzionante nel giardino](Img/Robot_Reale/01_robot_in_giardino.webp)
 
-**[Modello 3D del robot su MakerWorld](https://makerworld.com/it/models/420276-arduino-robot-lawnmower-robot-tagliaerba-arduino#profileId-323001)** · **[Base di ricarica](https://makerworld.com/it/models/432910-arduino-robotic-lawnmower-charging-base#profileId-337517)** · **[Card Home Assistant](https://github.com/Marcobedendo78/Robot-joystick-card)**
+**[▶ Guarda il Robot Arduino 4.0 realmente in funzione — playlist video YouTube](https://www.youtube.com/playlist?list=PLRc4bmsU-LozTj3mKW7rXwxgHNn5frd5H)**
+
+**[Modello 3D del robot su MakerWorld](https://makerworld.com/it/models/420276-arduino-robot-lawnmower-robot-tagliaerba-arduino#profileId-323001)** · **[Base di ricarica](https://makerworld.com/it/models/432910-arduino-robotic-lawnmower-charging-base#profileId-337517)** · **[Video dimostrativi su YouTube](https://www.youtube.com/playlist?list=PLRc4bmsU-LozTj3mKW7rXwxgHNn5frd5H)** · **[Card Home Assistant](https://github.com/Marcobedendo78/Robot-joystick-card)**
 
 </div>
 
@@ -22,6 +24,8 @@
 ## 📖 Indice
 
 - [Il progetto](#-il-progetto)
+- [Dal progetto Fusion 360 al robot costruito](#-dal-progetto-fusion-360-al-robot-costruito)
+- [Video del robot in funzione](#-video-del-robot-in-funzione)
 - [Architettura elettronica](#-architettura-elettronica)
 - [Tre PCB progettati su misura](#-tre-pcb-progettati-su-misura)
 - [Firmware: Mega, Nano ed ESP32](#-firmware-mega-nano-ed-esp32)
@@ -39,6 +43,96 @@
 La macchina impiega uno **chassis snodato**, componenti stampati prevalentemente in **ASA/ABS**, battistrada sostituibili in **TPU** e parti meccaniche rinforzate o metalliche nei punti maggiormente sollecitati. Il taglio, il rientro autonomo alla base e l’interazione con i sensori sono gestiti dal firmware; il controllo remoto e la telemetria passano attraverso **ESP32 → MQTT → Home Assistant**.
 
 Le parti stampabili del robot e della base di ricarica sono pubblicate separatamente su [MakerWorld](https://makerworld.com/it/models/420276-arduino-robot-lawnmower-robot-tagliaerba-arduino#profileId-323001).
+
+## 📐 Dal progetto Fusion 360 al robot costruito
+
+**Robot Arduino 4.0 non è soltanto uno schema elettronico o un modello 3D:** il progetto nasce in **Autodesk Fusion 360**, viene realizzato fisicamente con stampa 3D, lavorazioni meccaniche e assemblaggio, e viene poi provato sul prato. Le immagini seguenti documentano il percorso dal CAD al robot vero, compresa la progettazione della sua **base di ricarica**.
+
+### Il robot progettato in Autodesk Fusion 360
+
+Il modello 3D comprende **scocca, telaio snodato, due grandi ruote motrici, ruote anteriori orientabili, supporti, trasmissioni, gruppo di taglio e struttura per il docking**. Le viste in sezione consentono anche di osservare gli ingombri e il posizionamento dei componenti.
+
+| Vista anteriore e meccanica del robot | Vista posteriore e alloggiamento elettronica |
+| :---: | :---: |
+| ![Modello 3D del robot Arduino 4.0 progettato in Fusion 360](Img/Progettazione_Fusion360/Robot/01_robot_vista_anteriore_3D.webp) | ![Vista posteriore del robot nel progetto Fusion 360](Img/Progettazione_Fusion360/Robot/04_robot_vista_posteriore_3D.webp) |
+| **Robot e stazione di ricarica, modello d'assieme** | **Sezione longitudinale del robot in posizione di ricarica** |
+| ![Assieme robot e base di ricarica](Img/Progettazione_Fusion360/Robot/05_robot_e_stazione_ricarica.webp) | ![Sezione CAD per verificare il corretto accoppiamento robot e base](Img/Progettazione_Fusion360/Robot/09_sezione_longitudinale_assieme.webp) |
+
+<details>
+<summary><b>Altre 6 immagini CAD del robot: viste e sezioni tecniche</b></summary>
+
+**Vista frontale**
+
+![Progetto Fusion 360 — vista frontale](Img/Progettazione_Fusion360/Robot/02_robot_vista_frontale.webp)
+
+**Prospettiva anteriore**
+
+![Progetto Fusion 360 — prospettiva anteriore](Img/Progettazione_Fusion360/Robot/03_robot_frontale_prospettiva.webp)
+
+**Posizionamento sulla stazione di ricarica**
+
+![Assieme robot e base, vista prospettica](Img/Progettazione_Fusion360/Robot/06_robot_sulla_base_ricarica.webp)
+
+**Sezione frontale dell'unità di ricarica**
+
+![Sezione frontale robot-base](Img/Progettazione_Fusion360/Robot/07_sezione_frontale_stazione.webp)
+
+**Profilo del robot durante il docking**
+
+![Vista laterale del progetto robot con docking](Img/Progettazione_Fusion360/Robot/08_vista_laterale_docking.webp)
+
+**Dettaglio dell'interfaccia robot–stazione**
+
+![Dettaglio 3D dell'interfaccia di ricarica](Img/Progettazione_Fusion360/Robot/10_dettaglio_stazione_di_ricarica.webp)
+
+</details>
+
+### Base di ricarica: progettazione e componenti interni
+
+La **base di ricarica** è un progetto meccanico dedicato, con **struttura, guida di ingresso, contatti elettrici e vano per l'alimentazione**. Le viste sezionate mostrano come sono collocati i componenti e come il robot si avvicina al punto di ricarica. I file stampabili sono disponibili su **[MakerWorld — Charging Base](https://makerworld.com/it/models/432910-arduino-robotic-lawnmower-charging-base#profileId-337517)**.
+
+| Base di ricarica in Fusion 360 | Sezione della struttura e vano interno |
+| :---: | :---: |
+| ![Vista CAD della base di ricarica personalizzata](Img/Progettazione_Fusion360/Base_Ricarica/01_base_ricarica_completa.webp) | ![Modello sezionato della base di ricarica](Img/Progettazione_Fusion360/Base_Ricarica/02_base_ricarica_sezionata_3D.webp) |
+
+<details>
+<summary><b>Altre 4 immagini CAD della base di ricarica e dei suoi componenti</b></summary>
+
+![Sezione frontale della base di ricarica](Img/Progettazione_Fusion360/Base_Ricarica/03_base_ricarica_sezione_frontale.webp)
+
+![Vista del vano alimentatore ed elettronica](Img/Progettazione_Fusion360/Base_Ricarica/04_base_ricarica_elettronica.webp)
+
+![Sezione tecnica del vano di ricarica](Img/Progettazione_Fusion360/Base_Ricarica/05_base_ricarica_sezione_tecnica.webp)
+
+![Sezione prospettica della base di ricarica](Img/Progettazione_Fusion360/Base_Ricarica/06_base_ricarica_sezione_3D.webp)
+
+</details>
+
+### Dalla progettazione alla costruzione reale
+
+Queste **fotografie del robot reale** mostrano il prototipo assemblato, i particolari del disco di taglio, il cablaggio dei componenti elettronici e la disposizione di motori e driver. Le foto della struttura interna documentano il lavoro di montaggio e manutenzione.
+
+| Robot costruito, pronto per la prova sul prato | Disco di taglio visto dal basso |
+| :---: | :---: |
+| ![Robot Arduino 4.0 fotografato sul prato](Img/Robot_Reale/01_robot_in_giardino.webp) | ![Dettaglio della sottoscocca e del disco porta-lame](Img/Robot_Reale/02_disco_taglio_sottoscocca.webp) |
+| **Vano elettronico e cablaggi** | **Motori ruote e driver di potenza** |
+| ![Vano interno del robot con elettronica e cablaggi](Img/Robot_Reale/03_vano_elettronica_e_cablaggi.webp) | ![Motori delle ruote e driver di trazione del robot](Img/Robot_Reale/04_motori_e_driver_trazione.webp) |
+
+Le immagini raccontano **diverse fasi e revisioni** del progetto: alcuni dettagli meccanici o cablaggi delle fotografie storiche potrebbero essere diversi dalla più recente scheda madre **V2.0**.
+
+## 🎥 Video del robot in funzione
+
+Le fotografie e i render sono utili per conoscere la costruzione, ma per vedere **come lavora realmente il robot** è disponibile una **playlist YouTube dedicata al progetto**. I video documentano la macchina fisica, non una semplice simulazione in Fusion 360.
+
+<div align="center">
+
+[![YouTube — Guarda la playlist del Robot Arduino 4.0](https://img.shields.io/badge/YouTube-GUARDA_IL_ROBOT_IN_AZIONE-FF0000?logo=youtube&logoColor=white&style=for-the-badge)](https://www.youtube.com/playlist?list=PLRc4bmsU-LozTj3mKW7rXwxgHNn5frd5H)
+
+**[▶ Apri la playlist completa dei video del robot tagliaerba Arduino 4.0](https://www.youtube.com/playlist?list=PLRc4bmsU-LozTj3mKW7rXwxgHNn5frd5H)**
+
+</div>
+
+La playlist è il riferimento visivo per chi desidera valutare il funzionamento del prototipo prima di riprodurre le parti stampate, studiare il firmware o richiedere informazioni sui PCB.
 
 ## 🧠 Architettura elettronica
 
@@ -219,6 +313,7 @@ Le schede progettate per il Robot Arduino 4.0 **possono essere fornite direttame
 - **[Robot completo e file per stampa 3D — MakerWorld](https://makerworld.com/it/models/420276-arduino-robot-lawnmower-robot-tagliaerba-arduino#profileId-323001)**
 - **[Base di ricarica stampabile — MakerWorld](https://makerworld.com/it/models/432910-arduino-robotic-lawnmower-charging-base#profileId-337517)**
 - **[Home Assistant Robot Joystick Card — GitHub](https://github.com/Marcobedendo78/Robot-joystick-card)**
+- **[Video reali del robot funzionante — Playlist YouTube](https://www.youtube.com/playlist?list=PLRc4bmsU-LozTj3mKW7rXwxgHNn5frd5H)**
 
 ---
 
