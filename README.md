@@ -30,6 +30,7 @@
 - [Tre PCB progettati su misura](#-tre-pcb-progettati-su-misura)
 - [Firmware: Mega, Nano ed ESP32](#-firmware-mega-nano-ed-esp32)
 - [Navigazione, sensori e sicurezza](#-navigazione-sensori-e-sicurezza)
+- [Posa del filo perimetrale e base di ricarica](#-posa-del-filo-perimetrale-e-base-di-ricarica)
 - [Home Assistant e notifiche](#-home-assistant-e-notifiche)
 - [Schemi di collegamento V2.0](#-schemi-di-collegamento-v20)
 - [Galleria: PCB e test a banco](#-galleria-pcb-e-test-a-banco)
@@ -207,6 +208,55 @@ La piattaforma combina diversi sistemi di rilevamento, senza dipendere da un uni
 
 I sistemi di navigazione e protezione sono funzionalità software del progetto: **non certificano** il robot come prodotto sicuro per l'impiego non sorvegliato. Ogni modifica hardware/firmware richiede collaudi, soprattutto prima di montare la lama.
 
+## 🧵 Posa del filo perimetrale e base di ricarica
+
+La disposizione del filo perimetrale influenza **precisione della tracciatura, raggiungimento delle zone e affidabilità dell'attracco**. Questo schema illustra una possibile installazione attorno a casa, piscina, alberi e aiuole, con due aree di lavoro (Zona 1 e Zona 2).
+
+![Esempio di posa del filo perimetrale con zone di lavoro, isole e base di ricarica](Img/Collegamenti_V2_0/06_schema_posa_filo_perimetrale.webp)
+
+**[Apri lo schema di posa a dimensione originale](Img/Collegamenti_V2_0/06_schema_posa_filo_perimetrale.webp)**
+
+### Indicazioni pratiche per la posa
+
+- **Tracciare un percorso continuo**, con curve dolci in corrispondenza degli angoli: evitare cambi di direzione troppo bruschi che possono rendere difficoltosa la tracciatura.
+- **Rispettare la distanza dagli ostacoli e dai bordi.** Nell'esempio è indicata una distanza di **27–30 cm da un bordo**. È una quota illustrativa: va adattata alle dimensioni del robot, al terreno e alla reale precisione del sistema di rilevamento.
+- **Gestire aiuole, alberi e cespugli come zone da escludere**, creando percorsi di filo adeguati attorno agli ostacoli; nello schema è illustrato anche il ritorno ravvicinato dei tratti di filo in prossimità di un'aiuola.
+- **Non stringere troppo i passaggi tra zone.** Nello schema, in corrispondenza della Zona 2, compare l'indicazione **minimo 1,5 m**: è un riferimento per quell'esempio, non una distanza minima universale garantita dal firmware.
+- **Per alcuni tratti ravvicinati**, il disegno riporta **8–10 cm** di separazione tra i fili. La distanza effettiva dipende dalla funzione di quel tratto e dalla risposta dei sensori: verificare sul posto che il robot rilevi e segua il segnale correttamente.
+
+> **Attenzione:** lo schema è un *esempio di installazione*, non una planimetria valida per qualsiasi giardino. Perimetro, ostacoli, distanza dai bordi, attraversamenti e posizione della base vanno adattati e provati sul terreno, senza lama montata durante la prima taratura.
+
+### Un consiglio importante: lasciare un tratto rettilineo davanti alla base
+
+**Consiglio di prevedere un tratto di filo il più possibile rettilineo e sufficientemente lungo nella zona di avvicinamento alla stazione di ricarica.** Il robot può così stabilizzare la tracciatura e allinearsi ai contatti prima dell'ingresso in base.
+
+Nel mio impianto personale la base si trova **in prossimità di una curva**: il robot riesce a rientrare, ma la manovra è più complicata rispetto a un avvicinamento rettilineo. Il comportamento reale si può osservare nella **[playlist video del robot su YouTube](https://www.youtube.com/playlist?list=PLRc4bmsU-LozTj3mKW7rXwxgHNn5frd5H)**.
+
+### Scelta del senso di uscita e rientro: orario o antiorario
+
+**Non è obbligatorio installare la base in un unico orientamento prefissato.** Il firmware Mega V2.0 permette di selezionare dal display il verso di tracciatura del filo, in modo da scegliere la disposizione della base più comoda per il proprio giardino.
+
+Nel menu **Tracciatura filo perimetrale → Tracciatura Dir**, la configurazione attuale propone **due combinazioni**:
+
+| Selezione sul display | Uscita e tracciatura verso la zona di lavoro | Rientro alla base |
+| --- | --- | --- |
+| Pulsante **+** | **Orario** (CW) | **Antiorario** (CCW) |
+| Pulsante **−** | **Antiorario** (CCW) | **Orario** (CW) |
+
+Premere **START** per salvare la scelta in EEPROM.
+
+**Precisazione sul firmware V2.0:** i due versi sono impostati come **coppie opposte** dal menu, non come due impostazioni completamente indipendenti. La possibilità di cambiare questa combinazione consente di organizzare il percorso in funzione del posizionamento della stazione e del tracciato del filo.
+
+### Regolazione dal display dopo il montaggio
+
+Una volta installata la base, è possibile adattare i movimenti del robot alle caratteristiche del giardino:
+
+- **Movimenti → Uscita Base:** regola il **tempo di retromarcia per uscire dalla stazione**, espresso in millisecondi (`Mower_Reverse_Base`).
+- **Movimenti → Velocità Track / Velocità Base:** permette di adattare la velocità di tracciatura e quella impiegata in prossimità della stazione.
+- **Tracciatura filo → Tracciatura Zone:** imposta i **cicli di tracciatura** per raggiungere **Zona 1** e **Zona 2**; questi parametri sono contatori di cicli del firmware, **non distanze espresse in metri**.
+
+La regolazione corretta dipende dalla **forma del perimetro, dalle curve, dalla posizione della base e dalla trazione delle ruote**. Eseguire prove progressive di uscita e rientro, specialmente dopo aver modificato il filo o la configurazione.
+
 ## 🏠 Home Assistant e notifiche
 
 Il firmware ESP32 pubblica gli stati del robot tramite **MQTT** e riceve i comandi da Home Assistant. Per il controllo grafico esiste una **card dedicata**, pubblicata in un repository indipendente:
@@ -243,6 +293,7 @@ Le immagini sono riferite alla **nuova scheda madre V2.0**. Sono riportati qui t
 | [Motore lama brushless, driver e alimentazioni](Img/Collegamenti_V2_0/02_motore_lama_brushless.webp) | Cablaggi del BLDC, sensori Hall e segnali di comando. |
 | [Caricabatterie, batteria e scheda madre](Img/Collegamenti_V2_0/03_ricarica_batteria.webp) | Connessioni per la ricarica della batteria LiPo 8S. |
 | [Due sensori del filo perimetrale](Img/Collegamenti_V2_0/04_sensori_filo_perimetrale.webp) | Alimentazione e segnali SX/DX dei ricevitori. |
+| [Schema di posa del filo in giardino](Img/Collegamenti_V2_0/06_schema_posa_filo_perimetrale.webp) | Esempio di zone, ostacoli, distanze e disposizione della base. |
 | [Display LCD, pulsanti e distribuzione 5 V](Img/Collegamenti_V2_0/05_display_pulsanti_5v.webp) | Interfaccia utente e PCB di alimentazione dei sensori. |
 
 <details>
