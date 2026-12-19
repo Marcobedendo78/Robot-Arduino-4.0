@@ -221,14 +221,14 @@ La disposizione del filo perimetrale influenza **precisione della tracciatura, r
 - **Tracciare un percorso continuo**, con curve dolci in corrispondenza degli angoli: evitare cambi di direzione troppo bruschi che possono rendere difficoltosa la tracciatura.
 - **Rispettare la distanza dagli ostacoli e dai bordi.** Nell'esempio è indicata una distanza di **27–30 cm da un bordo**. È una quota illustrativa: va adattata alle dimensioni del robot, al terreno e alla reale precisione del sistema di rilevamento.
 - **Gestire aiuole, alberi e cespugli come zone da escludere**, creando percorsi di filo adeguati attorno agli ostacoli; nello schema è illustrato anche il ritorno ravvicinato dei tratti di filo in prossimità di un'aiuola.
-- **Non stringere troppo i passaggi tra zone.** Nello schema, in corrispondenza della Zona 2, compare l'indicazione **minimo 1,5 m**: è un riferimento per quell'esempio, non una distanza minima universale garantita dal firmware.
-- **Per alcuni tratti ravvicinati**, il disegno riporta **8–10 cm** di separazione tra i fili. La distanza effettiva dipende dalla funzione di quel tratto e dalla risposta dei sensori: verificare sul posto che il robot rilevi e segua il segnale correttamente.
+- **Lasciare almeno 1,5 m di filo rettilineo in prossimità della base di ricarica.** Questa indicazione nello schema si riferisce al **tratto di avvicinamento alla base**, non alla larghezza di un passaggio tra le zone. Il tratto rettilineo aiuta il robot ad allinearsi correttamente per l'aggancio ai contatti di ricarica.
+- **Separare le due zone con due tratti di filo distanti 8–10 cm.** Nello schema i due tratti paralleli e ravvicinati servono a **delimitare Zona 1 e Zona 2**, in modo che il robot non attraversi liberamente il collegamento tra le aree. Verificare la posa e il comportamento dei sensori sul proprio impianto prima di iniziare la falciatura.
 
 > **Attenzione:** lo schema è un *esempio di installazione*, non una planimetria valida per qualsiasi giardino. Perimetro, ostacoli, distanza dai bordi, attraversamenti e posizione della base vanno adattati e provati sul terreno, senza lama montata durante la prima taratura.
 
 ### Un consiglio importante: lasciare un tratto rettilineo davanti alla base
 
-**Consiglio di prevedere un tratto di filo il più possibile rettilineo e sufficientemente lungo nella zona di avvicinamento alla stazione di ricarica.** Il robot può così stabilizzare la tracciatura e allinearsi ai contatti prima dell'ingresso in base.
+**Consiglio di prevedere almeno 1,5 m di filo rettilineo nella zona di avvicinamento alla stazione di ricarica**, come indicato nello schema. Il robot può così stabilizzare la tracciatura e allinearsi ai contatti prima dell'ingresso in base. È una misura consigliata per facilitare la manovra, da adattare e verificare sul proprio impianto.
 
 Nel mio impianto personale la base si trova **in prossimità di una curva**: il robot riesce a rientrare, ma la manovra è più complicata rispetto a un avvicinamento rettilineo. Il comportamento reale si può osservare nella **[playlist video del robot su YouTube](https://www.youtube.com/playlist?list=PLRc4bmsU-LozTj3mKW7rXwxgHNn5frd5H)**.
 
