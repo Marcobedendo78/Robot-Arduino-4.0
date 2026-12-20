@@ -219,13 +219,41 @@ Il **Mean Well LRS-150-36** è un alimentatore **36 V / 4,3 A** (non un caricaba
 | Molla di compressione **Ø20 mm**, filo **Ø1,2 mm**, lunghezza libera **30 mm** | 1 | € 4,00 | € 4,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-compression-spring-20mm-1.2mm-30mm.html) · Controllare diametro interno/esterno e corsa |
 | Connettore impermeabile **CNLINKO YU-USB 3.0 IP67** | 1 | € 16,00 | € 16,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-CNLINKO-YU-USB3-IP67.html) · Controllare la variante presa/pannello e l'accoppiamento |
 
-**Totale indicativo della sola lista robot: € 319,00.**
+### Pacco batteria del robot — LiPo 8S (2 × 4S in serie)
 
-**Totale base + robot per le voci elencate: circa € 376,00.** Questo **non è il costo complessivo del robot**.
+| Componente | Q.tà | Prezzo unit. stimato | Totale stimato | Link / note |
+| --- | ---: | ---: | ---: | --- |
+| Batteria **DXF LiPo 4S 14,8 V 6200 mAh 80C**, hardcase | 2 | € 60,00 | € 120,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-DXF-14.8V-6200mAh-80C-4S-LiPo-battery.html) · [Scheda DXF](https://dxfpower.com/products/dxf-4s-14-8v-6200mah-80c-hardcase-lipo-battery-with-10awg-ec5-for-1-8-1-10-rc-cars-trucks-buggies-1-6-pack-available) · Verificare connettore EC5/XT90 e dimensioni. |
+| **DALY Smart Active Balance BMS 40 A, 4S–8S**, compatibile **8S Li-ion/LiPo**, con bilanciamento attivo integrato | 1 | € 40,00 | € 40,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-DALY-Smart-Active-Balance-BMS-40A-4S-8S.html) · [Scheda DALY](https://bmsdaly.com/products/daly100balance-smart-active-balance-bms-250a-300-500a-150a-200-4s-8s-8s-17-8-24s-bt40a-60a80a100a12v24v48v-lcd-jk-li-ion-lifepo4) · Scegliere la variante corretta **4S–8S / 40 A** per celle al litio da 3,7 V nominali. |
+
+**Totale indicativo componenti del pacco batteria: € 160,00.**
+
+I due pacchi **4S da 14,8 V e 6200 mAh** sono collegati **in serie** per ottenere un unico pacco **8S**:
+
+- **Tensione nominale:** **29,6 V** (8 × 3,7 V).
+- **Tensione a piena carica:** **33,6 V** (8 × 4,2 V).
+- **Capacità risultante:** **6200 mAh (6,2 Ah)**; il collegamento in serie **non raddoppia** la capacità in Ah.
+- **Energia nominale teorica:** circa **183,5 Wh**.
+- Il **DALY 40 A con bilanciamento attivo integrato** svolge la funzione di BMS e bilanciatore: non è necessario aggiungere un secondo bilanciatore se il modello acquistato integra davvero entrambe le funzioni.
+
+**Attenzione al montaggio:** acquistare due batterie compatibili, possibilmente identiche per modello, età e stato d'uso; verificare le tensioni prima di assemblare il pacco e rispettare le istruzioni DALY per il cablaggio di misura delle **otto celle**. Selezionare espressamente la chimica **Li-ion/LiPo (4,2 V/cella)**, **non LiFePO4**, e verificare che **40 A continui**, spunti dei motori, corrente di ricarica, fusibili, cavi e connettori siano adeguati. L'assemblaggio di un pacco 8S e la ricarica comportano rischi di cortocircuito e incendio; affidarsi a personale competente in caso di dubbi.
+
+**Riepilogo dei costi della distinta (stime, non offerte AliExpress verificate):**
+
+| Sezione | Totale indicativo |
+| --- | ---: |
+| Elettronica della base di ricarica | **€ 57,00** |
+| Elettronica del robot, escluso pacco batteria | **€ 319,00** |
+| Pacco batteria 8S (due DXF 4S + DALY BMS) | **€ 160,00** |
+| **Totale delle voci elencate** | **€ 536,00** |
+
+Il totale **non è il costo complessivo del robot**: mancano altri componenti indicati sotto, parti meccaniche e costi di produzione.
+
+
 
 ### Materiale non compreso nei totali
 
-L'elenco sopra segue le quantità comunicate per questa versione; per costruire un robot completo vanno considerati anche, secondo la configurazione reale: **PCB V2.0 e schede ausiliarie**, batteria **LiPo 8S**, **BMS e bilanciatore**, cablaggi di potenza e segnale, connettori, fusibili e interruttori di sicurezza, motore e **disco/lame di taglio** con protezioni, parti meccaniche e stampate, ruote, **filo perimetrale**, trasmettitore e contatti della base; inoltre i moduli effettivamente usati nel firmware quali **RTC DS3231**, **MPU6050**, **bussola QMC5883**, **RPLIDAR A1**, sensori di corrente, eventuali ventole e altre periferiche. **Non sono inclusi nei € 376,00**, perché non sono stati comunicati qui prezzi e quantità definitivi per ciascuna voce.
+L'elenco sopra segue le quantità comunicate per questa versione; per costruire un robot completo vanno considerati anche, secondo la configurazione reale: **PCB V2.0 e schede ausiliarie**, cablaggi e connettori specifici per l'assemblaggio del pacco 8S, cablaggi di potenza e segnale, connettori, fusibili e interruttori di sicurezza, motore e **disco/lame di taglio** con protezioni, parti meccaniche e stampate, ruote, **filo perimetrale**, trasmettitore e contatti della base; inoltre i moduli effettivamente usati nel firmware quali **RTC DS3231**, **MPU6050**, **bussola QMC5883**, **RPLIDAR A1**, sensori di corrente, eventuali ventole e altre periferiche. **Non sono inclusi nei € 536,00**, perché non sono stati comunicati qui prezzi e quantità definitivi per ciascuna voce.
 
 ### Verifiche di compatibilità prima di ordinare
 
