@@ -253,7 +253,13 @@ Il totale **non è il costo complessivo del robot**: mancano altri componenti in
 
 ### Materiale non compreso nei totali
 
-L'elenco sopra segue le quantità comunicate per questa versione; per costruire un robot completo vanno considerati anche, secondo la configurazione reale: **PCB V2.0 e schede ausiliarie**, cablaggi e connettori specifici per l'assemblaggio del pacco 8S, cablaggi di potenza e segnale, connettori, fusibili e interruttori di sicurezza, motore e **disco/lame di taglio** con protezioni, parti meccaniche e stampate, ruote, **filo perimetrale**, trasmettitore e contatti della base; inoltre i moduli effettivamente usati nel firmware quali **RTC DS3231**, **MPU6050**, **bussola QMC5883**, **RPLIDAR A1**, sensori di corrente, eventuali ventole e altre periferiche. **Non sono inclusi nei € 536,00**, perché non sono stati comunicati qui prezzi e quantità definitivi per ciascuna voce.
+La distinta precedente comprende già **il motore della lama BLDC JK57BLS03 (57 mm, 36 V)**, oltre ai due motori di trazione e ai componenti del pacco batteria 8S. **Il motore lama non deve quindi essere acquistato una seconda volta.**
+
+Per completare il robot, in base alla configurazione scelta, restano da considerare: **PCB V2.0 e schede ausiliarie**, cablaggi e connettori per il pacco 8S, cavi di potenza e segnale, fusibili e dispositivi di arresto/sicurezza, **disco porta-lame e lame con relative protezioni**, componenti meccanici e stampati in 3D, ruote, **filo perimetrale**, trasmettitore e contatti della base di ricarica. Tra le periferiche e i componenti ancora da valutare figurano inoltre **RTC DS3231**, **RPLIDAR A1**, moduli di misura della corrente, eventuali ventole e altri accessori non già compresi nella distinta.
+
+**Bussola QMC5883 e sensore MPU6050:** **non devono essere acquistati separatamente se si sceglie la scheda madre V2.0 già assemblata fornita da me**, perché sono compresi nella fornitura del PCB e li saldo direttamente sulla scheda.
+
+I **536 €** indicati sopra comprendono **solo i materiali già elencati con un prezzo**: non includono il costo dei PCB assemblati e degli altri elementi mancanti. Il costo dei sensori QMC5883 e MPU6050 è pertanto compreso nell'eventuale fornitura della scheda madre assemblata, **non** nel totale di 536 €.
 
 ### Verifiche di compatibilità prima di ordinare
 
@@ -284,7 +290,7 @@ Aprire [`Nano_V3/Nano_V3.ino`](Nano_V3/Nano_V3.ino) nell'**Arduino IDE** e selez
 
 Aprire la cartella [`ESP32_PlatformIO/`](ESP32_PlatformIO/) con **Visual Studio Code + PlatformIO**; il progetto utilizza `esp32dev`, framework Arduino, `PubSubClient` e `ArduinoJson` (vedi [`platformio.ini`](ESP32_PlatformIO/platformio.ini)).
 
-Il **primo caricamento** avviene **via USB**; dopo l'installazione e la configurazione della rete il dispositivo può essere **aggiornato OTA** tramite le funzioni previste dal firmware e dall'integrazione Home Assistant. Un portale di configurazione Wi-Fi/MQTT è previsto quando necessario: verificare SSID, credenziali e rete locale prima dell'uso. **Cambiare la password predefinita dell'AP di configurazione** presente in `src/main.cpp` prima di distribuire la propria installazione.
+Il **primo caricamento** avviene **via USB**; dopo l'installazione e la configurazione della rete il dispositivo può essere **aggiornato OTA** tramite le funzioni previste dal firmware e dall'integrazione Home Assistant. La configurazione iniziale di Wi-Fi e MQTT è descritta nella [release ESP32 Firmware OTA v2.6](https://github.com/Marcobedendo78/Robot-Arduino-4.0/releases/tag/esp32-v2.6): tramite l'AP **Robot-Setup** e la pagina **192.168.4.1** si inseriscono SSID/password Wi-Fi e indirizzo/utente/password MQTT, senza dover modificare il sorgente. Verificare sempre i parametri della rete locale prima dell'uso. **Cambiare la password predefinita dell'AP di configurazione** presente in `src/main.cpp` prima di distribuire la propria installazione.
 
 > **Non caricare la directory `.pio/` su GitHub:** contiene artefatti di build, binari temporanei e dipendenze compilate. Qui sono forniti solo i sorgenti e la configurazione PlatformIO necessari a ricompilare il firmware.
 
@@ -449,7 +455,18 @@ La **V2.0 è una piattaforma predisposta per futuri upgrade** hardware e softwar
 
 ### 🛠️ PCB già assemblati
 
-Le schede progettate per il Robot Arduino 4.0 **possono essere fornite direttamente da me già completamente assemblate e saldate**. Per informazioni su disponibilità, compatibilità, costi e fornitura, **[contattami tramite il mio profilo GitHub](https://github.com/Marcobedendo78)** oppure **[apri una richiesta (Issue)](https://github.com/Marcobedendo78/Robot-Arduino-4.0/issues)**. La fornitura non comprende automaticamente il robot completo né implica certificazioni di sicurezza per il suo utilizzo.
+Le schede progettate per il Robot Arduino 4.0 **possono essere fornite direttamente da me già completamente assemblate e saldate**. Sulla **scheda madre V2.0** fornisco anche **bussola QMC5883 e sensore MPU6050**, saldati e installati da me: non è necessario procurarseli separatamente per questa versione del PCB.
+
+**Su richiesta posso fornire una soluzione ancora più completa**, con:
+- **Arduino Mega 2560** già installato e con il firmware **MEGA_V2_0_6** precaricato;
+- **Arduino Nano** con firmware **Nano_V3** precaricato;
+- **ESP32 a 38 pin** con firmware già installato e predisposto per la configurazione **Wi-Fi/MQTT** e i successivi aggiornamenti **OTA**.
+
+In questa configurazione **non serve programmare inizialmente i tre microcontrollori**: dopo aver collegato correttamente l'hardware, l'utente deve **configurare soltanto la propria rete Wi-Fi e i parametri del broker MQTT sull'ESP32** per la parte di connettività, seguendo le istruzioni della [release ESP32 Firmware OTA v2.6](https://github.com/Marcobedendo78/Robot-Arduino-4.0/releases/tag/esp32-v2.6). In breve: al primo avvio, collegarsi alla rete di configurazione **Robot-Setup**, aprire **192.168.4.1** e inserire SSID e password Wi-Fi, indirizzo IP del broker MQTT, nome utente e password MQTT. **La password della rete temporanea Robot-Setup è riportata nelle istruzioni della release**. Le credenziali vengono salvate dall'ESP32 e mantenute durante gli aggiornamenti OTA.
+
+**Restano comunque necessari** il montaggio del robot e dei relativi dispositivi, i collegamenti elettrici, le regolazioni da display, la verifica delle protezioni e le prove di funzionamento. I PCB forniti non costituiscono un robot completo né una certificazione di sicurezza.
+
+Per informazioni su disponibilità, compatibilità, costi e fornitura, **[contattami tramite il mio profilo GitHub](https://github.com/Marcobedendo78)** oppure **[apri una richiesta (Issue)](https://github.com/Marcobedendo78/Robot-Arduino-4.0/issues)**.
 
 ### 🔗 Altri link
 
