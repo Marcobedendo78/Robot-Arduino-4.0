@@ -28,6 +28,7 @@
 - [Video del robot in funzione](#-video-del-robot-in-funzione)
 - [Architettura elettronica](#-architettura-elettronica)
 - [Tre PCB progettati su misura](#-tre-pcb-progettati-su-misura)
+- [Distinta materiali e costi indicativi](#-distinta-materiali-e-costi-indicativi)
 - [Firmware: Mega, Nano ed ESP32](#-firmware-mega-nano-ed-esp32)
 - [Navigazione, sensori e sicurezza](#-navigazione-sensori-e-sicurezza)
 - [Posa del filo perimetrale e base di ricarica](#-posa-del-filo-perimetrale-e-base-di-ricarica)
@@ -173,6 +174,69 @@ La scheda aggiuntiva comprende una sezione destinata alla **gestione dei transit
 La piccola scheda di distribuzione riunisce i connettori di alimentazione a **5 V** destinati ai sensori. È particolarmente utile sullo **chassis snodato**, perché evita di far attraversare il punto di articolazione a troppi cavi separati e semplifica manutenzione, montaggio e sostituzione dei sensori.
 
 ![Le tre schede del sistema V2.0](Img/PCB_V2_0/06_tre_pcb_assemblati.webp)
+
+## 🧾 Distinta materiali e costi indicativi
+
+Questa è la **lista di acquisto dei componenti indicati per il progetto**, divisa fra **stazione di ricarica** e **robot tagliaerba**. È utile a chi vuole riprodurre le parti elettroniche senza confondere le esigenze della base con quelle del robot.
+
+> **Prezzi indicativi — dicembre 2026.** Le cifre in euro sono **stime di budget per singolo pezzo**, non prezzi di carrello o offerte AliExpress verificate in tempo reale per ogni riga. Cambiano in base al venditore, alla qualità, alla quantità minima e al paese di spedizione. **IVA, spedizione, dazi e sconti possono modificare il totale.** I collegamenti «Ricerca AliExpress» aprono una **ricerca per modello**, non un annuncio controllato/garantito; selezionare solo componenti con le caratteristiche elencate.
+
+### Stazione di ricarica — componenti elettronici
+
+| Componente | Q.tà | Prezzo unit. stimato | Totale stimato | Link / note |
+| --- | ---: | ---: | ---: | --- |
+| Arduino Uno R3 | 1 | € 9,00 | € 9,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-Arduino-Uno-R3.html) · Scheda di controllo del trasmettitore/base |
+| Step-down LM2596 | 2 | € 2,50 | € 5,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-LM2596-step-down.html) · Alimentazione Arduino Uno e ventola 24 V, da regolare |
+| Step-down 9 A / 300 W (XL4016 o equivalente CC/CV) | 1 | € 7,00 | € 7,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-300W-9A-XL4016-CC-CV.html) · Regolazione corrente/tensione di ricarica: verificare la curva CC/CV |
+| Ventola 40 × 40 × 10 mm, 24 V | 1 | € 4,00 | € 4,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-40x40x10-24V-fan.html) · Raffreddamento del vano base |
+| Alimentatore Mean Well **LRS-150-36** (36 V / 4,3 A) | 1 | € 24,00 | € 24,00 | [RS Components — LRS-150-36](https://it.rs-online.com/web/p/alimentatori-switching/0424820) |
+| Driver BTS7960 / IBT-2 | 1 | € 8,00 | € 8,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-BTS7960-IBT-2.html) · Driver previsto nella stazione |
+
+**Totale indicativo della sola lista base: € 57,00.**
+
+Il **Mean Well LRS-150-36** è un alimentatore **36 V / 4,3 A** (non un caricabatterie LiPo CC/CV autonomo). La sezione di regolazione e limitazione della carica, BMS, protezioni e cablaggio devono essere verificati in base alla batteria effettivamente installata. L'alimentatore lavora con **tensione di rete**: usare un contenitore adeguato, terra di protezione, fusibili e precauzioni appropriate.
+
+### Robot tagliaerba — componenti principali
+
+| Componente | Q.tà | Prezzo unit. stimato | Totale stimato | Link / note |
+| --- | ---: | ---: | ---: | --- |
+| Arduino Mega 2560 R3 | 1 | € 18,00 | € 18,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-arduino-mega-2560-r3.html) · Controllo principale |
+| Arduino Nano | 1 | € 5,00 | € 5,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-arduino-nano-atmega328p.html) · Acquisizione sensori |
+| ESP32 DevKit / WROOM-32 **38 pin (2 × 19)** | 1 | € 7,00 | € 7,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-esp32-wroom-32-devkit-38-pin.html) · Verificare ingombri, USB e pinout |
+| Driver BTS7960 / IBT-2 | 2 | € 8,00 | € 16,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-BTS7960-IBT-2.html) · Ruote DX / SX |
+| Step-down 9 A / 300 W (XL4016 o equivalente) | 2 | € 7,00 | € 14,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-300W-9A-XL4016.html) · Controllare le specifiche e il raffreddamento |
+| Driver BLDC **ZS-X11D1** 16 A / 450 W | 1 | € 16,00 | € 16,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-ZS-X11D1-450W-BLDC-driver.html) · Verificare collegamenti con firmware impostato per ZS-X11H |
+| Ultrasuoni impermeabili **JSN-SR04T V3.0**, sonda integrata | 2 | € 7,00 | € 14,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-JSN-SR04T-V3-waterproof-ultrasonic.html) · Quantità fornita: 2; firmware Mega prevede 3 ingressi sonar |
+| Amplificatore audio **LM386** 200× | 2 | € 2,00 | € 4,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-LM386-200x-audio-amplifier-module.html) · Ricevitori del filo |
+| Induttanza indicata **150 mH** (valore da verificare: marcatura 151 = tipicamente 150 µH) | 2 | € 1,00 | € 2,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-150uH-151-inductor.html) · **Non acquistare senza controllare il valore reale** |
+| Sensore reed magnetico **NO** (normalmente aperto) | 2 | € 2,00 | € 4,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-magnetic-reed-switch-normally-open.html) · Finecorsa / rilevamento |
+| Motore BLDC **JK57BLS03**, 57 mm, 36 V | 1 | € 75,00 | € 75,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-JK57BLS03-36V-brushless-motor.html) · Il costruttore indica **138 W**, non 180 W: verificare la sigla |
+| Motoriduttore Micromotors **E192.24.180** (24 V, 180:1) | 2 | € 49,00 | € 98,00 | [C.S. Elettronica — E192.24.180](https://www.cselettronica.net/elettronica/motori/motori-con-riduttore/serie-e192/e192-motoriduttore-24vdc-22-20-giri-minuto.1.1.1487.gp.21449.uw) |
+| Pulsante momentaneo impermeabile **Gebildet 16 mm**, SPST, testa piatta | 4 | € 3,00 | € 12,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-Gebildet-16mm-SPST-waterproof-push-button.html) · Pulsanti pannello |
+| Interruttore a bilanciere impermeabile **Gebildet 12/24 V 20 A** con LED | 1 | € 5,00 | € 5,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-Gebildet-waterproof-rocker-switch-20A-LED.html) · Verificare portata in DC, dimensioni e collegamenti LED |
+| LCD **HD44780 16×2** con adattatore I²C | 1 | € 6,00 | € 6,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-1602-HD44780-LCD-I2C-module.html) · Display menu |
+| Sensore pioggia / livello acqua 3–5 V, **scheda rossa** | 1 | € 3,00 | € 3,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-red-water-level-rain-sensor-arduino-3V-5V.html) · Modello rosso richiesto |
+| Molla di compressione **Ø20 mm**, filo **Ø1,2 mm**, lunghezza libera **30 mm** | 1 | € 4,00 | € 4,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-compression-spring-20mm-1.2mm-30mm.html) · Controllare diametro interno/esterno e corsa |
+| Connettore impermeabile **CNLINKO YU-USB 3.0 IP67** | 1 | € 16,00 | € 16,00 | [Ricerca AliExpress](https://www.aliexpress.com/w/wholesale-CNLINKO-YU-USB3-IP67.html) · Controllare la variante presa/pannello e l'accoppiamento |
+
+**Totale indicativo della sola lista robot: € 319,00.**
+
+**Totale base + robot per le voci elencate: circa € 376,00.** Questo **non è il costo complessivo del robot**.
+
+### Materiale non compreso nei totali
+
+L'elenco sopra segue le quantità comunicate per questa versione; per costruire un robot completo vanno considerati anche, secondo la configurazione reale: **PCB V2.0 e schede ausiliarie**, batteria **LiPo 8S**, **BMS e bilanciatore**, cablaggi di potenza e segnale, connettori, fusibili e interruttori di sicurezza, motore e **disco/lame di taglio** con protezioni, parti meccaniche e stampate, ruote, **filo perimetrale**, trasmettitore e contatti della base; inoltre i moduli effettivamente usati nel firmware quali **RTC DS3231**, **MPU6050**, **bussola QMC5883**, **RPLIDAR A1**, sensori di corrente, eventuali ventole e altre periferiche. **Non sono inclusi nei € 376,00**, perché non sono stati comunicati qui prezzi e quantità definitivi per ciascuna voce.
+
+### Verifiche di compatibilità prima di ordinare
+
+1. **Motore lama — identificazione esatta.** Per il **JK57BLS03** il produttore dichiara **36 V, 138 W, 4000 giri/min e 5,3 A**, mentre la descrizione iniziale riportava **180 W**. Controllare l'etichetta del motore e il modello effettivamente montato: [scheda JKongmotor JK57BLS03](https://www.jkongmotor.com/nema-23-jk57bls03-brushless-bldc-dc-motor.html).
+2. **Driver lama — X11D1 / X11H.** La lista riporta **ZS-X11D1**, ma il firmware Mega pubblicato ha l'opzione `USE_DRIVER_ZS_X11H` attivata. Prima di acquistare o sostituire il driver verificare **pinout, segnali PWM/STOP/DIR e comportamento della frenatura**; i nomi simili **non garantiscono** compatibilità automatica. [Caratteristiche dichiarate ZS-X11D1](https://www.diymore.cc/products/400w-6v-60v-bldc-3-phase-dc-brushless-motor-controller-pwm-hall-motor-control).
+3. **Induttori — unità di misura.** L'indicazione ricevuta è **150 mH**, ma su molte induttanze la scritta **«151» indica 150 µH (= 0,15 mH)**, cioè **mille volte meno**. Misurare o leggere il datasheet del componente usato nei ricevitori, prima di ordinarlo. Il link di ricerca suggerisce **150 µH**, da confermare.
+4. **Numero di sonar.** La lista richiesta comprende **2 × JSN-SR04T V3.0**. Il firmware `MEGA_V2_0_6` definisce però **tre ingressi sonar (centrale, SX e DX)**: verificare se nella propria configurazione serva un **terzo sensore**.
+5. **Driver e step-down.** Non considerare **9 A / 300 W** o **16 A / 450 W** come potenze continue garantite in ogni condizione; valutare raffreddamento, corrente effettiva, dissipazione, tensione massima e protezioni.
+6. **Componenti di marca e dimensioni.** Per **Micromotors**, **Mean Well** e **CNLINKO**, preferire il **codice esatto** e un venditore affidabile; per pulsanti, interruttore e molla controllare le **misure meccaniche** prima dell'acquisto.
+
+Per il montaggio seguire gli **[schemi di collegamento V2.0](docs/Collegamenti_V2_0.md)** e verificare sempre il firmware effettivamente caricato. Questa distinta non sostituisce una verifica elettrica completa.
 
 ## 💾 Firmware: Mega, Nano ed ESP32
 
